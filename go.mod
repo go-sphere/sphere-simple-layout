@@ -1,6 +1,6 @@
 module github.com/go-sphere/sphere-simple-layout
 
-go 1.26.8
+go 1.27.5
 
 require (
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
@@ -11,7 +11,7 @@ require (
 	github.com/go-sphere/httpx v0.0.7
 	github.com/go-sphere/httpx/stdx v0.0.7
 	github.com/go-sphere/sphere v0.0.8
-	github.com/google/wire v0.7.0
+	github.com/wireinject/silk v0.1.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20260918162117-cecb64721679
 	google.golang.org/protobuf v1.36.12
 )

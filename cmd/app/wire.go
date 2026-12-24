@@ -6,7 +6,7 @@ import (
 	"github.com/go-sphere/sphere-simple-layout/internal"
 	"github.com/go-sphere/sphere-simple-layout/internal/config"
 	"github.com/go-sphere/sphere/core/boot"
-	"github.com/google/wire"
+	wire "github.com/wireinject/silk"
 )
 
 func NewApplication(conf *config.Config) (*boot.Application, error) {

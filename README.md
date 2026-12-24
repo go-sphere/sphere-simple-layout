@@ -2,7 +2,8 @@
 
 `sphere-simple-layout` is the smallest official Sphere project template. It
 demonstrates the Proto-first HTTP pipeline with the stdx (net/http) engine and
-Wire, without a database, authentication, Swagger, dashboard, provider SDK, or
+[Silk](https://github.com/wireinject/silk) (a lightweight drop-in alternative to
+Wire), without a database, authentication, Swagger, dashboard, provider SDK, or
 deployment integration.
 
 ## Capabilities
@@ -10,7 +11,8 @@ deployment integration.
 - Protobuf and Buf API contracts.
 - Generated HTTP handlers on the stdx (net/http) engine.
 - A minimal greet service.
-- Wire dependency injection.
+- [Silk](https://github.com/wireinject/silk) (a lightweight alternative to Wire)
+  dependency injection.
 - Docker and multi-architecture build targets.
 
 ## Workflow
@@ -30,7 +32,7 @@ During development use `make gen/all`, `make check`, and `make build`. Run
 - `api/**` is generated.
 - `internal/service/**` contains service implementations.
 - `internal/server/**` contains HTTP construction and route registration.
-- `cmd/app` composes the application through Wire.
+- `cmd/app` composes the application through Silk (Wire-compatible DI).
 
 Read `.sphere/layout.json` and `AGENTS.md` before extending or synchronizing the
 layout. Unclassified paths are project-owned by default.
@@ -38,7 +40,8 @@ layout. Unclassified paths are project-owned by default.
 ## Generator Versions and Codegen Baseline
 
 `codegen.versions` pins every tool `make install` installs: the go-sphere
-protoc plugins, Buf, protoc-gen-go, Swag, Wire, golangci-lint, and sphere-cli.
+protoc plugins, Buf, protoc-gen-go, Swag, Silk (a lightweight alternative to
+Wire), golangci-lint, and sphere-cli.
 Change versions only there; the Makefile and the codegen scripts both read it.
 
 Generated `api/**` is not committed, so `codegen.sha256` records the SHA-256
@@ -88,6 +91,14 @@ disables the limit.
   the ID that appears in the logs.
 
 ## Upgrade Notes
+
+Dependency injection migration:
+
+- Replaced `github.com/google/wire` with [Silk](https://github.com/wireinject/silk)
+  (a lightweight drop-in alternative to Wire): provider sets import
+  `wire "github.com/wireinject/silk"`, `codegen.versions` pins `SILK_VERSION`,
+  and `make gen/wire` runs `silk gen`. Existing `wire.go` / `wire_gen.go` files
+  and `make gen/wire` stay intact.
 
 Changes in the sphere v0.0.7 sync:
 

@@ -3,7 +3,8 @@
 ## Layout Profile
 
 This is the minimal Sphere layout: Protobuf/Buf, generated HTTP handlers on
-stdx (net/http), Wire, Docker, and one greet example. It has no database,
+stdx (net/http), Silk (a lightweight alternative to Wire), Docker, and one greet
+example. It has no database,
 authentication, Swagger, dashboard, Telegram, WeChat, or deployment scripts.
 
 ## Ownership and Extension
@@ -22,7 +23,7 @@ protocol, including legacy-project adoption and conflict handling.
 
 ## Workflow
 
-- `make gen/all` regenerates Proto and Wire outputs.
+- `make gen/all` regenerates Proto and Silk (`wire_gen.go`) outputs.
 - `make test` runs Go tests.
 - `make lint` checks Go and Buf without rewriting files.
 - `make check` verifies dependencies, formatting, lint, and tests.

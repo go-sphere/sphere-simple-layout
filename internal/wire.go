@@ -4,7 +4,7 @@ import (
 	"github.com/go-sphere/sphere-simple-layout/internal/config"
 	"github.com/go-sphere/sphere-simple-layout/internal/server"
 	"github.com/go-sphere/sphere-simple-layout/internal/service"
-	"github.com/google/wire"
+	wire "github.com/wireinject/silk"
 )
 
 var ProviderSet = wire.NewSet(
