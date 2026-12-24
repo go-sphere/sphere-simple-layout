@@ -100,6 +100,19 @@ Dependency injection migration:
   and `make gen/wire` runs `silk gen`. Existing `wire.go` / `wire_gen.go` files
   and `make gen/wire` stay intact.
 
+Changes in the sphere v0.1.0 sync:
+
+- The pinned versions are in `go.mod` and `codegen.versions`. The complete
+  migration notes, including the APIs this template does not use, are at
+  <https://go-sphere.github.io/docs/guides/upgrading/#v010>.
+- Access log entries are Error for a 5xx and Info otherwise, and carry the
+  handler's error as `error`. Alerts on Error-level entries no longer fire for a
+  401 or 404, and do fire for a 500 a handler returned.
+- Shutdown stops each task first and cancels its `Start` context afterwards. A
+  custom task whose `Stop` waits for a `Start` that only watches its context
+  would wait until the shutdown timeout: let `Stop` end `Start` itself, or return
+  without waiting. A task that fails now runs the same shutdown as a signal.
+
 Changes in the sphere v0.0.7 sync:
 
 - Pinned to `sphere` v0.0.7, `httpx` / `httpx/stdx` v0.0.6 and `errors` v0.0.3,
