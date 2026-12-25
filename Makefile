@@ -68,7 +68,7 @@ clean: ## Clean gen code and build files
 	rm -rf ./api/*
 	rm -rf ./build/*
 
-gen/wire: ## Generate wire code
+gen/wire: ## Generate dependency injection code with Silk
 	cd cmd/app/ && $(SILK_CLI) gen
 
 gen/conf: ## Generate example config; write config.json only if missing
