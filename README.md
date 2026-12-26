@@ -173,3 +173,7 @@ exits if the zone cannot be loaded. Newer sphere releases no longer set it from
 a package `init()`, so a project that keeps an older `main.go` runs in the host
 timezone after upgrading sphere. Merge `cmd/app/main.go` (it is `mixed`), then
 pass another IANA zone or delete the call to keep the host default.
+
+## License
+
+**sphere-simple-layout** is released under the MIT license. [See LICENSE](LICENSE) for details.
