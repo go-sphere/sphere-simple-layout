@@ -52,3 +52,18 @@ func TestNewConfigRejectsInvalidTrustedProxy(t *testing.T) {
 		t.Fatalf("NewConfig() error = %v, want a api http trusted_proxies error", err)
 	}
 }
+
+func TestNewConfigExpandsEnvironmentVariables(t *testing.T) {
+	path := writeConfig(t, `{"api":{"http":{"address":"${TEST_API_ADDRESS}"}}}`)
+	if _, err := NewConfig(path); err == nil || !strings.Contains(err.Error(), "TEST_API_ADDRESS") {
+		t.Fatalf("NewConfig() error = %v, want one that names the unset variable", err)
+	}
+	t.Setenv("TEST_API_ADDRESS", "127.0.0.1:1234")
+	config, err := NewConfig(path)
+	if err != nil {
+		t.Fatalf("NewConfig() error = %v", err)
+	}
+	if got, want := config.API.HTTP.Address, "127.0.0.1:1234"; got != want {
+		t.Errorf("API.HTTP.Address = %q, want %q", got, want)
+	}
+}

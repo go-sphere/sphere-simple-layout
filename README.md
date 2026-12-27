@@ -117,6 +117,9 @@ Changes in the sphere v0.1.0 sync:
   custom task whose `Stop` waits for a `Start` that only watches its context
   would wait until the shutdown timeout: let `Stop` end `Start` itself, or return
   without waiting. A task that fails now runs the same shutdown as a signal.
+- String values in `config.json` can name environment variables: `"${API_JWT}"`.
+  A variable that is not set is an error at startup, and so is a `${NAME}` you
+  meant literally. Merge `internal/config/config.go`.
 
 Changes in the sphere v0.0.7 sync:
 
