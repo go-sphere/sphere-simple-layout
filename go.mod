@@ -8,9 +8,8 @@ require (
 	github.com/go-sphere/binding v0.1.0-rc.1
 	github.com/go-sphere/confstore v0.1.0-rc.1
 	github.com/go-sphere/errors v0.1.0-rc.1
-	github.com/go-sphere/httpx v0.1.0-rc.1
-	github.com/go-sphere/httpx/stdx v0.1.0-rc.1
-	github.com/go-sphere/sphere v0.1.0-rc.1
+	github.com/go-sphere/httpx v0.1.0-rc.2
+	github.com/go-sphere/sphere v0.1.0-rc.2
 	github.com/wireinject/silk v0.1.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20260918162117-cecb64721679
 	google.golang.org/protobuf v1.36.12
