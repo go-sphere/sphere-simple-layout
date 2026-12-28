@@ -1,4 +1,4 @@
 # module github.com/go-sphere/sphere-simple-layout
 ca93c2363088689d0b03fcb22628ff9e1fd8cbc69f730413720480349f7d5935  api/api/v1/greet.errors.pb.go
 21873f3e78d2cef2c938ea559b4f80849ef33927ab2d4bbe983addae9c378100  api/api/v1/greet.pb.go
-a460410e929bda0f495c4bc85df8f1214cb792d9d85e4d782afaf713a7a16f79  api/api/v1/greet.sphere.pb.go
+950fec181c18dad8a23dab6915512cd1473a9a917d0952e4b8f73b4ee177c887  api/api/v1/greet.sphere.pb.go
