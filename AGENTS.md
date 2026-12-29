@@ -23,6 +23,10 @@ protocol, including legacy-project adoption and conflict handling.
 
 ## Workflow
 
+Targets that every layout has are in `scripts/make/*.mk`, which the `Makefile`
+includes. Those files are layout-owned: put targets of the project in the
+`Makefile`, and set a variable above its include lines to replace a default.
+
 - `make gen/all` regenerates Proto and Silk (`wire_gen.go`) outputs.
 - `make test` runs Go tests.
 - `make lint` checks Go and Buf without rewriting files.

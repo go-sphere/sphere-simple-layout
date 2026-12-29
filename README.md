@@ -13,7 +13,9 @@ deployment integration.
 - A minimal greet service.
 - [Silk](https://github.com/wireinject/silk) (a lightweight alternative to Wire)
   dependency injection.
-- Docker and multi-architecture build targets.
+- Docker and multi-architecture build targets. `make build/docker` does everything
+  in the container; `make build/docker-prebuilt` copies in a binary cross-compiled
+  on the host, which is much faster but uses the generated code as it is.
 
 ## Workflow
 
@@ -91,6 +93,13 @@ disables the limit.
   the ID that appears in the logs.
 
 ## Upgrade Notes
+
+Makefile:
+
+- The targets that all layouts share moved to `scripts/make/*.mk`; the `Makefile`
+  includes them and keeps the targets that depend on the project. Names and
+  behavior of the targets are the same. When you merge this, keep your own targets
+  in the `Makefile`, and set changed variables above its include lines.
 
 Dependency injection migration:
 
