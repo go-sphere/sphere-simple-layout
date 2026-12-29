@@ -15,7 +15,9 @@ deployment integration.
   dependency injection.
 - Docker and multi-architecture build targets. `make build/docker` does everything
   in the container; `make build/docker-prebuilt` copies in a binary cross-compiled
-  on the host, which is much faster but uses the generated code as it is.
+  on the host, which is much faster but uses the generated code as it is. Both build
+  for the architecture of this machine, or for `DOCKER_ARCH`.
+  `make build/multi-docker` pushes, so it needs `DOCKER_IMAGE` with a registry.
 
 ## Workflow
 
@@ -37,7 +39,8 @@ During development use `make gen/all`, `make check`, and `make build`. Run
 - `cmd/app` composes the application through Silk (Wire-compatible DI).
 
 Read `.sphere/layout.json` and `AGENTS.md` before extending or synchronizing the
-layout. Unclassified paths are project-owned by default.
+layout. Unclassified paths are project-owned by default. What changed in the template
+is at <https://go-sphere.github.io/docs/guides/template-changes/>.
 
 ## Generator Versions and Codegen Baseline
 
@@ -91,105 +94,6 @@ disables the limit.
   by the caller instead of generating one. Enable it only behind a gateway that
   sets the header: a client that reaches the server directly otherwise chooses
   the ID that appears in the logs.
-
-## Upgrade Notes
-
-Makefile:
-
-- The targets that all layouts share moved to `scripts/make/*.mk`; the `Makefile`
-  includes them and keeps the targets that depend on the project. Names and
-  behavior of the targets are the same. When you merge this, keep your own targets
-  in the `Makefile`, and set changed variables above its include lines.
-
-Dependency injection migration:
-
-- Replaced `github.com/google/wire` with [Silk](https://github.com/wireinject/silk)
-  (a lightweight drop-in alternative to Wire): provider sets import
-  `wire "github.com/wireinject/silk"`, `codegen.versions` pins `SILK_VERSION`,
-  and `make gen/wire` runs `silk gen`. Existing `wire.go` / `wire_gen.go` files
-  and `make gen/wire` stay intact.
-
-Changes in the sphere v0.1.0 sync:
-
-- The pinned versions are in `go.mod` and `codegen.versions`. The complete
-  migration notes, including the APIs this template does not use, are at
-  <https://go-sphere.github.io/docs/guides/upgrading/#v010>.
-- `httpx/stdx` is a package of the `httpx` module now. Remove
-  `github.com/go-sphere/httpx/stdx` from `go.mod` when you bump `httpx`, or the
-  build fails with `ambiguous import`. `stdx.New` returns `*stdx.Engine`: drop
-  assertions such as `engine.(http.Handler)`. A route that uses one parameter
-  name twice, a group prefix included, panics at startup.
-- Access log entries are Error for a 5xx and Info otherwise, and carry the
-  handler's error as `error`. Alerts on Error-level entries no longer fire for a
-  401 or 404, and do fire for a 500 a handler returned.
-- Shutdown stops each task first and cancels its `Start` context afterwards. A
-  custom task whose `Stop` waits for a `Start` that only watches its context
-  would wait until the shutdown timeout: let `Stop` end `Start` itself, or return
-  without waiting. A task that fails now runs the same shutdown as a signal.
-- String values in `config.json` can name environment variables: `"${API_JWT}"`.
-  A variable that is not set is an error at startup, and so is a `${NAME}` you
-  meant literally. Merge `internal/config/config.go`.
-
-Changes in the sphere v0.0.7 sync:
-
-- Pinned to `sphere` v0.0.7, `httpx` / `httpx/stdx` v0.0.6 and `errors` v0.0.3,
-  and generated `api/**` comes from protoc-gen-sphere v0.0.6, -binding v0.0.6
-  and -errors v0.0.4 (`codegen.versions`; `codegen.sha256` was refreshed).
-  protoc-gen-sphere now fails generation for the constructs it used to drop: a
-  real `oneof` in a JSON body, a `Timestamp`/`Duration`/wrapper as a
-  query/uri/header parameter, a `FORM` field on a body-less method, and nested
-  or missing `body`/`response_body` paths.
-- The process-wide error parser falls back to `httpz.ParseError` instead of
-  `httpx.ParseError`, so the storage sentinels (`ErrNotFound`, `ErrDestExists`,
-  `ErrFileNameInvalid`) render 404/400 instead of 500. A project with its own
-  parser must change the fallback the same way.
-- The request body cap is the engine's `stdx.WithMaxBodySize` now, not a
-  wrapper around the server's handler: a request declaring a larger
-  Content-Length is refused with 413 before its route runs, in-process requests
-  are capped too, and the 413 is rendered by the error parser.
-
-Template changes after the stdx migration:
-
-- `httpsrv.NewServer` registers sphere's standard engine middleware with
-  `stack.Apply` (`server/middleware/stack`): request ID, access log, panic
-  recovery, in that order. Every response now carries `X-Request-ID`, and
-  access and panic log entries carry `request_id`. The ID is generated per
-  request; see `trust_request_id` under HTTP Server Limits. A browser on
-  another origin reads the header only if `UseCORS` also sets
-  `cors.WithExposeHeaders`.
-- The access log no longer records the query string, which can carry tokens and
-  personal data. Remove `logger.WithoutQuery()` in `internal/pkg/httpsrv` to
-  log it again, or name the parameters to keep with `logger.WithQueryKeys`.
-- `internal/pkg/httpsrv` sets read and idle timeouts, a request body cap and
-  trusted proxies from `httpsrv.Options` (see HTTP Server Limits), and
-  `NewServer(name, addr, opts)` takes it as a third argument.
-- The unused `environments` config field is removed; it had no effect, and an
-  existing `config.json` that still carries it keeps loading.
-- `.dockerignore` excludes `go.work` and `go.work.sum`, so a local workspace no
-  longer breaks `docker build`.
-
-This revision is a breaking template change: generated handlers are served by
-the `stdx` (net/http) engine from `httpx` / `httpx/stdx` v0.0.5, pinned together
-with `github.com/go-sphere/sphere` v0.0.6. The Gin adapter is gone.
-
-- Generated `api/**` code and its error envelopes use the `httpz.*` types
-  instead of the former `ginx.*` names.
-- `internal/pkg/httpsrv` exports `NewServer(name, addr) httpx.Engine`, backed by
-  `stdx` over `net/http`, and `UseCORS` registers CORS on that engine.
-- Middleware is registered on the engine rather than a Gin router, so CORS and
-  panic recovery also cover paths no route matched.
-
-A project generated from an earlier revision should merge
-`internal/pkg/httpsrv/**`, `internal/server/*/web.go`, and the regenerated
-`api/**` outputs at its next layout sync, then run `make gen/all` and
-`make check`.
-
-The process timezone is now set explicitly: `cmd/app/main.go` calls
-`boot.InitTimezone(boot.DefaultTimezone)` (`Asia/Shanghai`) before startup and
-exits if the zone cannot be loaded. Newer sphere releases no longer set it from
-a package `init()`, so a project that keeps an older `main.go` runs in the host
-timezone after upgrading sphere. Merge `cmd/app/main.go` (it is `mixed`), then
-pass another IANA zone or delete the call to keep the host default.
 
 ## License
 
